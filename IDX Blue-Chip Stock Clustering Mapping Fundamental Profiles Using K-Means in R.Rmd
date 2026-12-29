@@ -1,0 +1,578 @@
+---
+title: "ANALISIS CLUSTER K-MEANS PADA KINERJA KEUANGAN EMITEN SAHAM BURSA EFEK INDONESIA (BEI)"
+author: "Azibar Israa Zumaraa (45)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme: darkly
+    highlight: zenburn
+    toc: true
+    toc_depth: 3
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+---
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;700&family=Inter:wght@300;400;600&display=swap');
+
+:root {
+  --gold: #F5C518;
+  --gold-dark: #B8860B;
+  --black: #07080B;
+  --night: #0F1117;
+  --panel: #161922;
+  --steel: #2B2F3A;
+  --text: #E6E6EA;
+  --muted: #9AA0AE;
+  --alert: #E53935;
+  --biru: #4FC3F7;
+}
+
+/* ============ DASAR ============ */
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at top, #1b1e29 0%, var(--night) 45%, var(--black) 100%) fixed;
+}
+
+.container-fluid.main-container { max-width: 1100px; }
+
+p, li { text-align: justify; }
+
+a { color: var(--gold); }
+a:hover { color: #fff; text-decoration: none; }
+
+hr { border-top: 1px solid var(--steel); }
+
+/* ============ HERO / JUDUL ============ */
+#header {
+  position: relative;
+  text-align: center;
+  padding: 50px 30px 40px;
+  margin: 30px 0 40px;
+  background:
+    linear-gradient(180deg, rgba(245,197,24,.10) 0%, rgba(7,8,11,.95) 70%),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,255,.025) 38px 39px);
+  border: 1px solid var(--steel);
+  border-top: 4px solid var(--gold);
+  border-radius: 6px;
+  box-shadow: 0 0 40px rgba(245,197,24,.12), inset 0 0 60px rgba(0,0,0,.6);
+}
+
+h1.title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.6rem;
+  letter-spacing: 3px;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(245,197,24,.45);
+  margin-top: 10px;
+}
+
+h4.author, h4.date {
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 2px;
+  color: var(--text);
+  font-size: 1rem;
+}
+h4.date { color: var(--muted); }
+
+/* ============ HEADING ============ */
+h1, h2, h3, h4 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+h1 {
+  margin-top: 60px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gold);
+  text-transform: uppercase;
+  font-size: 1.7rem;
+}
+
+h2 {
+  margin-top: 40px;
+  padding-left: 12px;
+  border-left: 5px solid var(--gold);
+  color: #fff;
+  font-size: 1.35rem;
+}
+
+h3 { color: var(--biru); }
+
+.header-section-number { color: var(--gold-dark); margin-right: 6px; }
+
+/* ============ TOC ============ */
+#TOC .list-group-item {
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--steel);
+  font-size: 14px;
+}
+#TOC .list-group-item:hover { color: #fff; background: #1e2230; }
+#TOC .list-group-item.active,
+#TOC .list-group-item.active:hover,
+#TOC .list-group-item.active:focus {
+  background: var(--gold);
+  color: var(--black);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+/* ============ TABEL ============ */
+table, .table {
+  color: var(--text) !important;
+  background: var(--panel);
+  border: 1px solid var(--steel);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 20px auto;
+}
+
+th {
+  background: linear-gradient(180deg, var(--gold), var(--gold-dark)) !important;
+  color: var(--black) !important;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 2px;
+  font-size: 1.05rem;
+  text-align: center;
+  border: none !important;
+}
+
+td { border-color: var(--steel) !important; text-align: center; }
+td:first-child { text-align: left; }
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(245,197,24,.05) !important;
+  color: var(--text) !important;
+}
+.table-striped > tbody > tr:nth-of-type(even) > * {
+  background-color: transparent !important;
+  color: var(--text) !important;
+}
+.table-hover > tbody > tr:hover > * {
+  background-color: rgba(245,197,24,.18) !important;
+  color: #fff !important;
+}
+
+caption {
+  caption-side: top;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: .95rem;
+  text-align: center;
+  padding: 8px;
+}
+
+/* ============ KODE & OUTPUT ============ */
+pre, pre code {
+  background: #0A0C10 !important;
+  border: 1px solid var(--steel);
+  border-left: 4px solid var(--gold);
+  border-radius: 4px;
+  font-size: 13px;
+}
+pre.r { border-left-color: var(--gold); }
+pre:not(.r) { border-left-color: var(--biru); color: #cfe9f7; }
+
+code { color: var(--gold); background: rgba(245,197,24,.08); }
+pre code { color: inherit; }
+
+.btn-default.btn-xs, .code-folding-btn {
+  background: var(--gold) !important;
+  color: var(--black) !important;
+  border: none !important;
+  font-weight: 600;
+}
+
+/* ============ GAMBAR ============ */
+img {
+  display: block;
+  margin: 15px auto;
+  border: 1px solid var(--steel);
+  border-radius: 6px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.7);
+}
+p.caption {
+  text-align: center;
+  color: var(--muted);
+  font-style: italic;
+  font-size: .9rem;
+}
+
+/* ============ KUTIPAN / CALLOUT ============ */
+blockquote {
+  background: linear-gradient(90deg, rgba(245,197,24,.12), rgba(22,25,34,.9));
+  border-left: 5px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  color: var(--text);
+  font-size: 1rem;
+  padding: 14px 20px;
+}
+
+.kotak-hasil {
+  background: var(--panel);
+  border: 1px solid var(--steel);
+  border-top: 3px solid var(--gold);
+  border-radius: 6px;
+  padding: 18px 24px;
+  margin: 25px 0;
+  box-shadow: 0 0 25px rgba(0,0,0,.5);
+}
+
+.kata-kunci {
+  border-top: 1px dashed var(--gold-dark);
+  padding-top: 10px;
+  color: var(--gold);
+}
+
+strong { color: #fff; }
+em { color: #d9dcef; }
+
+/* daftar pustaka: hanging indent */
+.daftar-pustaka p {
+  padding-left: 2em;
+  text-indent: -2em;
+  text-align: left;
+  word-break: break-word;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 5px; }
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.align = "center", dpi = 150)
+
+paket <- c("knitr", "kableExtra", "ggplot2", "psych", "factoextra")
+baru  <- paket[!paket %in% rownames(installed.packages())]
+if (length(baru) > 0) install.packages(baru)
+
+library(knitr)
+library(kableExtra)
+library(ggplot2)
+library(psych)
+library(factoextra)
+options(ggrepel.max.overlaps = Inf)
+
+# ---- Palet & tema grafik gelap ----
+tema <- list(gold = "#F5C518", biru = "#4FC3F7", alert = "#E53935",
+              bg = "#12141B", grid = "#2B2F3A", text = "#E6E6EA", muted = "#9AA0AE")
+
+theme_gelap <- function() {
+  theme_minimal(base_size = 12) +
+    theme(
+      plot.background   = element_rect(fill = tema$bg, colour = NA),
+      panel.background  = element_rect(fill = tema$bg, colour = NA),
+      panel.grid.major  = element_line(colour = tema$grid, linewidth = 0.3),
+      panel.grid.minor  = element_blank(),
+      text              = element_text(colour = tema$text),
+      axis.text         = element_text(colour = tema$muted),
+      axis.title        = element_text(colour = tema$text),
+      plot.title        = element_text(colour = tema$gold, face = "bold", size = 14),
+      legend.background = element_rect(fill = tema$bg, colour = NA),
+      legend.key        = element_rect(fill = tema$bg, colour = NA),
+      legend.text       = element_text(colour = tema$text),
+      legend.title      = element_text(colour = tema$gold)
+    )
+}
+```
+
+# Abstrak {-}
+
+Pasar modal memiliki beragam emiten dengan karakteristik fundamental yang berbeda-beda sehingga investor memerlukan pengelompokan yang objektif dalam menentukan strategi investasi. Penelitian ini bertujuan untuk mengelompokkan 30 emiten saham di Bursa Efek Indonesia (BEI) berdasarkan kinerja fundamentalnya menggunakan metode *K-Means Clustering*. Variabel yang digunakan meliputi *Price to Earnings Ratio* (PER), *Debt to Equity Ratio* (DER), dan *Return on Equity* (ROE). Tahapan analisis mencakup eksplorasi statistika deskriptif, pengujian asumsi kelayakan data (uji KMO dan multikolinearitas VIF), standardisasi data (*Z-score*), penentuan jumlah *cluster* optimal dengan metode *Elbow* dan *Average Silhouette*, serta pembentukan *cluster* menggunakan algoritma *K-Means* dengan $K = 3$. Hasil penelitian menunjukkan terbentuknya tiga kelompok emiten dengan karakteristik yang kontras: *Cluster* 1 berisi 19 emiten dengan struktur utang rendah, profitabilitas (ROE) sehat, dan valuasi wajar, *Cluster* 2 berisi 5 emiten dengan valuasi PER sangat tinggi dan profitabilitas rendah, dan *Cluster* 3 berisi 6 emiten perbankan dengan tingkat *leverage* (DER) tinggi namun profitabilitas solid.
+
+<p class="kata-kunci"><strong>Kata kunci:</strong> <em>K-Means Clustering</em>, saham BEI, rasio keuangan, PER, DER, ROE</p>
+
+# Pendahuluan
+
+## Latar Belakang
+
+Investasi saham di Bursa Efek Indonesia (BEI) menawarkan potensi imbal hasil yang menarik, namun juga diiringi oleh tingkat risiko yang bervariasi antarperusahaan. Setiap emiten memiliki karakteristik kinerja keuangan yang unik tergantung pada sektor industri, efisiensi operasional, serta kebijakan struktur modalnya. Bagi investor maupun analis pasar modal, mengevaluasi puluhan hingga ratusan emiten secara satu per satu bukanlah hal yang efisien.
+
+Untuk menyederhanakan kompleksitas tersebut, diperlukan pendekatan statistik multivariat yang mampu mengelompokkan emiten-emiten dengan kemiripan profil fundamental. Analisis *cluster* (*clustering*) merupakan teknik pembelajaran tak terawasi (*unsupervised learning*) yang efektif untuk memetakan objek ke dalam beberapa kelompok berdasarkan kedekatan jarak antarvariabel (Ikotun dkk., 2023). Dengan memanfaatkan algoritma *K-Means*, emiten saham dapat diklasifikasikan ke dalam segmen kinerja tertentu—seperti kelompok saham bertumbuh dengan valuasi tinggi, saham berprofitabilitas tinggi, maupun saham dengan struktur utang tinggi—sehingga dapat membantu pengambilan keputusan investasi yang lebih terarah.
+
+## Rumusan Masalah
+
+Berdasarkan latar belakang di atas, rumusan masalah dalam makalah ini adalah sebagai berikut.
+
+1. Bagaimana karakteristik deskriptif serta kelayakan data rasio keuangan (PER, DER, dan ROE) pada 30 emiten saham BEI?
+2. Berapa jumlah *cluster* optimal yang terbentuk berdasarkan metode *Elbow* dan *Average Silhouette*?
+3. Bagaimana profil dan anggota masing-masing *cluster* emiten saham yang dihasilkan oleh algoritma *K-Means*?
+
+## Tujuan Penelitian
+
+Tujuan dari makalah ini adalah sebagai berikut.
+
+1. Mendeskripsikan karakteristik statistika serta menguji kelayakan asumsi analisis *cluster* pada data 30 emiten saham BEI.
+2. Menentukan jumlah *cluster* ($K$) yang paling optimal menggunakan pendekatan *Within-Cluster Sum of Squares* (*Elbow*) dan *Average Silhouette*.
+3. Mengidentifikasi karakteristik fundamental dari setiap kelompok emiten saham yang terbentuk menggunakan metode *K-Means Clustering*.
+
+## Manfaat Penelitian
+
+Makalah ini diharapkan bermanfaat sebagai berikut.
+
+1. Memberikan referensi pemetaan profil fundamental emiten saham di BEI bagi investor dalam menyusun portofolio.
+2. Menjadi sarana penerapan metode analisis multivariat *K-Means Clustering* menggunakan perangkat lunak R dan R Markdown.
+
+## Batasan Masalah
+
+Batasan masalah dalam makalah ini adalah sebagai berikut.
+
+1. Objek penelitian dibatasi pada 30 emiten saham pilihan yang tercatat di Bursa Efek Indonesia (BEI).
+2. Variabel kinerja keuangan yang dianalisis dibatasi pada tiga rasio utama, yaitu *Price to Earnings Ratio* (PER), *Debt to Equity Ratio* (DER), dan *Return on Equity* (ROE).
+
+# Tinjauan Pustaka
+
+## Rasio Keuangan Saham
+
+Penilaian kinerja fundamental perusahaan umumnya menggunakan rasio keuangan yang mencerminkan valuasi, solvabilitas, dan profitabilitas (Brigham & Houston, 2021; Kasmir, 2019):
+
+1. ***Price to Earnings Ratio* (PER):** Mengukur perbandingan antara harga pasar saham dengan laba per lembar saham (*earnings per share*). Nilai PER yang tinggi mengindikasikan ekspektasi pertumbuhan yang tinggi dari pasar atau valuasi saham yang relatif mahal.
+2. ***Debt to Equity Ratio* (DER):** Mengukur tingkat penggunaan utang terhadap total ekuitas pemegang saham (*leverage*). Rasio ini mencerminkan struktur permodalan dan risiko finansial perusahaan.
+3. ***Return on Equity* (ROE):** Mengukur kemampuan perusahaan dalam menghasilkan laba bersih dari modal sendiri (ekuitas). Semakin tinggi nilai ROE, semakin efisien perusahaan dalam mengelola modal pemegang saham.
+
+## Analisis *K-Means Clustering*
+
+*K-Means Clustering* adalah metode pengelompokan non-hirarki yang mempartisi $n$ observasi ke dalam $K$ *cluster* sehingga setiap observasi masuk ke dalam *cluster* dengan nilai rata-rata (*centroid*) terdekat (MacQueen, 1967; Ikotun dkk., 2023). Algoritma ini bekerja dengan meminimalkan variasi di dalam *cluster* atau *Within-Cluster Sum of Squares* (WCSS) yang dirumuskan sebagai berikut:
+
+$$
+WCSS = \sum_{k=1}^{K} \sum_{x_i \in C_k} \| x_i - \mu_k \|^2
+$$
+
+dengan $C_k$ adalah *cluster* ke-$k$, $x_i$ adalah vektor observasi ke-$i$, dan $\mu_k$ adalah titik pusat (*centroid*) dari *cluster* ke-$k$. Karena perhitungan jarak Euclidean sangat sensitif terhadap perbedaan satuan pengukuran antarvariabel, data perlu distandardisasi terlebih dahulu menggunakan transformasi *Z-score* (Hair dkk., 2019):
+
+$$
+z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}
+$$
+
+dengan $\bar{x}_j$ dan $s_j$ masing-masing merupakan rata-rata dan simpangan baku pada variabel ke-$j$.
+
+## Uji Kelayakan Data (KMO dan Multikolinearitas)
+
+Sebelum dilakukan pengelompokan, data perlu diuji kecukupan sampelnya menggunakan indeks *Kaiser-Meyer-Olkin* (KMO) serta dipastikan tidak terjadi multikolinearitas berat antarvariabel melalui nilai *Variance Inflation Factor* (VIF) sebagaimana dijelaskan Hair dkk. (2019):
+
+$$
+VIF_j = \frac{1}{1 - R_j^2}
+$$
+
+Nilai $VIF < 10$ menunjukkan bahwa tidak terdapat multikolinearitas yang mengganggu pembentukan jarak antarobservasi.
+
+# Metode Penelitian
+
+## Sumber Data
+
+Data yang digunakan dalam penelitian ini merupakan data rasio keuangan dari **30 emiten saham** yang terdaftar di Bursa Efek Indonesia (BEI) dan bersumber dari *IDX Digital Statistic* (Bursa Efek Indonesia, 2026), mencakup sektor perbankan, pertambangan, industri dasar, barang konsumsi, teknologi, infrastruktur, hingga properti.
+
+## Variabel Penelitian
+
+Variabel yang digunakan dalam analisis ini disajikan pada Tabel 1 berikut.
+
+| Variabel | Keterangan | Aspek Keuangan | Skala |
+|:---------|:-----------|:---------------|:------|
+| PER | *Price to Earnings Ratio* (kali) | Valuasi Pasar | Rasio |
+| DER | *Debt to Equity Ratio* (kali) | Solvabilitas / Utang | Rasio |
+| ROE | *Return on Equity* (%) | Profitabilitas | Rasio |
+
+## Metode Analisis
+
+Tahapan analisis data dilakukan secara sistematis sebagai berikut.
+
+1. **Input dan Eksplorasi Data:** Memasukkan data 30 emiten saham dan menghitung statistika deskriptif (minimum, kuartil, median, rata-rata, maksimum, dan simpangan baku).
+2. **Uji Asumsi Kelayakan:** Mengevaluasi matriks korelasi, indeks *Kaiser-Meyer-Olkin* (KMO), dan nilai *Variance Inflation Factor* (VIF).
+3. **Standardisasi Data:** Melakukan transformasi *Z-score* menggunakan fungsi `scale()` agar seluruh variabel memiliki rata-rata 0 dan simpangan baku 1.
+4. **Penentuan Jumlah *Cluster* Optimal:** Membandingkan grafik metode *Elbow* (WCSS) dan metode *Average Silhouette*.
+5. **Pemodelan *K-Means* dan Interpretasi:** Menjalankan algoritma *K-Means* dengan $K = 3$ (`set.seed(123)` dan `nstart = 25`), memvisualisasikan hasil pengelompokan, serta menganalisis rata-rata karakteristik tiap *cluster*.
+
+# Hasil dan Pembahasan
+
+## Input Data dan Statistika Deskriptif
+
+Langkah awal adalah menyiapkan dataset 30 emiten saham BEI beserta nilai PER, DER, dan ROE masing-masing.
+
+```{r input-data}
+data_saham <- data.frame(
+  Kode = c("BBCA", "BBRI", "BMRI", "BBNI", "BRIS", "BNGA", "NISP", "AMMN", "ANTM", "INCO",
+           "INKP", "INTP", "MDKA", "SMGR", "TPIA", "BRPT", "AVIA", "TINS", "TKIM", "ASII",
+           "UNTR", "AMRT", "KLBF", "SIDO", "TSPC", "GOTO", "JSMR", "BSDE", "CTRA", "PWON"),
+  PER  = c(10.34, 6.93, 5.42, 5.88, 5.81, 6.14, 5.12, 11.64, 6.25, 11.89,
+           3.10, 7.69, 43.96, 23.77, 67.56, 38.75, 9.50, 5.64, 2.69, 6.50,
+           11.57, 10.70, 9.06, 9.44, 8.23, 36.28, 5.70, 5.06, 4.47, 6.13),
+  DER  = c(4.75, 6.16, 7.55, 7.50, 1.97, 5.68, 6.43, 1.23, 0.45, 0.27,
+           0.84, 0.36, 1.09, 0.56, 1.84, 1.95, 0.20, 0.44, 0.28, 0.76,
+           0.76, 1.23, 0.26, 0.11, 0.38, 0.65, 1.56, 0.53, 0.70, 0.40),
+  ROE  = c(20.92, 18.63, 21.17, 12.08, 15.64, 10.59, 11.77, 20.24, 24.44, 5.90,
+           9.02, 10.90, 1.86, 0.79, 1.83, 2.18, 19.27, 40.36, 12.26, 10.04,
+           7.51, 18.54, 14.19, 31.46, 12.62, 2.56, 5.59, 3.80, 8.55, 8.24)
+)
+rownames(data_saham) <- data_saham$Kode
+X <- data_saham[, c("PER", "DER", "ROE")]
+```
+
+Ringkasan statistika deskriptif dari ketiga variabel penelitian disajikan pada Tabel 2 di bawah ini.
+
+```{r tabel-deskriptif, echo=FALSE}
+stat_desc <- data.frame(
+  Variabel  = c("PER (kali)", "DER (kali)", "ROE (%)"),
+  Minimum   = sapply(X, min),
+  Median    = sapply(X, median),
+  Rata_rata = sapply(X, mean),
+  Maksimum  = sapply(X, max),
+  SD        = sapply(X, sd),
+  row.names = NULL
+)
+
+kbl(stat_desc, digits = 2,
+    caption = "Tabel 2. Statistika Deskriptif Variabel Rasio Keuangan (n = 30)",
+    col.names = c("Variabel", "Minimum", "Median", "Rata-rata", "Maksimum", "Simpangan Baku")) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE, position = "center") %>%
+  column_spec(1, bold = TRUE)
+```
+
+Berdasarkan Tabel 2, terlihat bahwa variabel **PER** memiliki rentang yang sangat lebar dari `r min(X$PER)` kali (TKIM) hingga `r max(X$PER)` kali (TPIA) dengan simpangan baku sebesar `r round(sd(X$PER), 2)`. Variabel **DER** memiliki rata-rata `r round(mean(X$DER), 2)` kali dengan nilai tertinggi berada pada kelompok emiten perbankan (seperti BMRI sebesar `r max(X$DER)` kali). Sementara itu, **ROE** memiliki rata-rata `r round(mean(X$ROE), 2)`% dengan nilai tertinggi dicapai oleh TINS (`r max(X$ROE)`%).
+
+## Uji Kelayakan Data dan Standardisasi
+
+Sebelum mengelompokkan data, dilakukan pemeriksaan kelayakan sampel (KMO), korelasi antarvariabel, dan deteksi multikolinearitas (VIF).
+
+```{r uji-kelayakan, comment=NA}
+# Uji Kaiser-Meyer-Olkin (KMO)
+KMO(cor(X))
+
+# Matriks Korelasi dan Nilai VIF
+cor(X)
+diag(solve(cor(X)))
+```
+
+Hasil pengujian menunjukkan nilai *Overall MSA* (KMO) sebesar **0,52** (memenuhi batas minimum kelayakan $\ge 0,50$). Selain itu, nilai VIF untuk ketiga variabel masing-masing berada di kisaran **1,02 hingga 1,28** (jauh di bawah ambang batas 10), sehingga dapat dipastikan tidak terjadi masalah multikolinearitas antarvariabel.
+
+Selanjutnya, dilakukan standardisasi data menggunakan fungsi `scale()` agar perbedaan satuan antara PER, DER, dan ROE tidak mendominasi perhitungan jarak Euclidean.
+
+```{r standardisasi, comment=NA}
+X_scaled <- scale(X)
+head(X_scaled)
+```
+
+## Penentuan Jumlah *Cluster* Optimal
+
+Penentuan jumlah *cluster* ($K$) yang paling sesuai dievaluasi menggunakan metode *Elbow* (WCSS) dan *Average Silhouette* (Rousseeuw, 1987) seperti terlihat pada Gambar 1 dan Gambar 2.
+
+```{r optimal-cluster, fig.width=7, fig.height=4, fig.cap="Gambar 1. Penentuan Jumlah Cluster Optimal dengan Metode Elbow (WCSS)"}
+fviz_nbclust(X_scaled, kmeans, method = "wss", nstart = 25, linecolor = tema$gold) +
+  theme_gelap() +
+  geom_vline(xintercept = 4, linetype = 2, colour = tema$alert) +
+  labs(title = "Metode Elbow (Within-Cluster Sum of Squares)")
+```
+
+```{r optimal-silhouette, fig.width=7, fig.height=4, fig.cap="Gambar 2. Penentuan Jumlah Cluster Optimal dengan Metode Average Silhouette"}
+fviz_nbclust(X_scaled, kmeans, method = "silhouette", nstart = 25, linecolor = tema$gold) +
+  theme_gelap() +
+  labs(title = "Metode Average Silhouette")
+```
+
+Berdasarkan Gambar 1, penurunan *Within-Cluster Sum of Squares* masih besar hingga $K = 4$ (87,00; 54,54; 28,11; 15,15) dan baru melandai sesudahnya. Pada Gambar 2, nilai *Average Silhouette* $K = 4$ (0,56) sedikit lebih tinggi daripada $K = 3$ (0,55). Karena selisihnya sangat kecil, dipilih **$K = 3$** dengan pertimbangan kemudahan interpretasi dan agar tidak terbentuk kelompok yang terlalu kecil.
+
+## Hasil *K-Means Clustering* ($K = 3$)
+
+Proses *clustering* dijalankan dengan menetapkan `set.seed(123)` dan `nstart = 25` untuk menjamin konsistensi hasil pengelompokan yang optimal.
+
+```{r kmeans-model, comment=NA}
+set.seed(123)
+km_model <- kmeans(X_scaled, centers = 3, nstart = 25)
+km_model
+```
+
+Visualisasi persebaran ke-30 emiten saham ke dalam tiga *cluster* berdasarkan dua dimensi utama disajikan pada Gambar 3.
+
+```{r plot-cluster, fig.width=8, fig.height=5, fig.cap="Gambar 3. Visualisasi Hasil K-Means Clustering (K = 3) Emiten BEI"}
+fviz_cluster(km_model, data = X_scaled,
+             palette = c(tema$gold, tema$biru, tema$alert),
+             geom = c("point", "text"), repel = TRUE, labelsize = 9, ellipse.type = "convex",
+             pointsize = 2.8,
+             ggtheme = theme_gelap(),
+             main = "Hasil K-Means Clustering (K = 3) Emiten BEI")
+```
+
+Untuk memahami profil fundamental dari masing-masing kelompok yang terbentuk, rata-rata nilai asli PER, DER, dan ROE pada setiap *cluster* dirangkum dalam Tabel 3.
+
+```{r profil-cluster, echo=FALSE}
+data_saham$Cluster <- km_model$cluster
+
+profil <- aggregate(cbind(PER, DER, ROE) ~ Cluster, data = data_saham, FUN = mean)
+jumlah <- as.data.frame(table(data_saham$Cluster))
+profil$Jumlah_Emiten <- jumlah$Freq
+profil <- profil[, c("Cluster", "Jumlah_Emiten", "PER", "DER", "ROE")]
+
+kbl(profil, digits = 2,
+    caption = "Tabel 3. Rata-rata Karakteristik Rasio Keuangan Tiap Cluster",
+    col.names = c("Cluster", "Jumlah Emiten", "Rata-rata PER", "Rata-rata DER", "Rata-rata ROE (%)")) %>%
+  kable_styling(bootstrap_options = c("striped", "hover"),
+                full_width = FALSE, position = "center") %>%
+  column_spec(1, bold = TRUE)
+```
+
+Berdasarkan Tabel 3 dan daftar anggota emiten pada Tabel 4, karakteristik ketiga *cluster* dapat diinterpretasikan sebagai berikut:
+
+<div class="kotak-hasil">
+
+1. ***Cluster* 1 (Fundamental Solid & Profitabel / *Low Debt - High ROE*):** Terdiri dari 19 emiten yang didominasi sektor barang konsumsi, kesehatan, energi, dan industri (`BRIS`, `AMMN`, `ANTM`, `INCO`, `INKP`, `INTP`, `AVIA`, `TINS`, `TKIM`, `ASII`, `UNTR`, `AMRT`, `KLBF`, `SIDO`, `TSPC`, `JSMR`, `BSDE`, `CTRA`, `PWON`). Kelompok ini mencatatkan rata-rata ROE tinggi (`r round(profil$ROE[1], 2)`%) dengan tingkat utang DER yang rendah (`r round(profil$DER[1], 2)` kali) serta valuasi PER yang wajar (`r round(profil$PER[1], 2)` kali).
+2. ***Cluster* 2 (Valuasi Tinggi / *High PER - Low ROE*):** Terdiri dari 5 emiten (`MDKA`, `SMGR`, `TPIA`, `BRPT`, `GOTO`). Kelompok ini memiliki rata-rata PER yang sangat tinggi (`r round(profil$PER[2], 2)` kali), namun disertai tingkat profitabilitas ROE yang sangat rendah (`r round(profil$ROE[2], 2)`%). Saham dalam kelompok ini umumnya dihargai premium oleh pasar karena ekspektasi ekspansi jangka panjang meskipun laba bersih saat ini masih tertekan.
+3. ***Cluster* 3 (Sektor Perbankan / *High Leverage - Stable ROE*):** Terdiri dari 6 emiten perbankan besar (`BBCA`, `BBRI`, `BMRI`, `BBNI`, `BNGA`, `NISP`). Kelompok ini memiliki karakteristik rasio utang DER tertinggi (`r round(profil$DER[3], 2)` kali), yang merupakan hal wajar dalam model bisnis perbankan karena dana pihak ketiga (tabungan/deposito nasabah) dicatat sebagai liabilitas, namun tetap mampu menghasilkan ROE yang sangat sehat sebesar `r round(profil$ROE[3], 2)`% dengan valuasi PER murah (`r round(profil$PER[3], 2)` kali).
+
+</div>
+
+```{r daftar-anggota, echo=FALSE}
+data_urut <- data_saham[order(data_saham$Cluster, data_saham$Kode), ]
+rownames(data_urut) <- NULL
+
+kbl(data_urut, digits = 2,
+    caption = "Tabel 4. Daftar Lengkap Anggota Emiten Saham Berdasarkan Cluster",
+    col.names = c("Kode Saham", "PER", "DER", "ROE (%)", "Cluster")) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"),
+                full_width = FALSE, position = "center") %>%
+  column_spec(5, bold = TRUE, color = "#F5C518")
+```
+
+# Kesimpulan
+
+Berdasarkan hasil analisis *K-Means Clustering* terhadap 30 emiten saham di Bursa Efek Indonesia, diperoleh kesimpulan sebagai berikut.
+
+1. Data rasio keuangan (PER, DER, dan ROE) dari 30 emiten layak untuk dilakukan analisis *cluster* berdasarkan nilai KMO sebesar 0,52 dan nilai VIF seluruh variabel di bawah 10, dengan variasi data terbesar terdapat pada rasio valuasi PER.
+2. Metode *Elbow* dan *Average Silhouette* mengarah pada $K = 4$, tetapi nilai *silhouette* $K = 3$ (0,55) hampir sama dengan $K = 4$ (0,56), sehingga dipilih **$K = 3$** karena lebih mudah diinterpretasikan.
+3. Algoritma *K-Means* membagi emiten ke dalam tiga kelompok utama: ***Cluster* 1** (19 emiten dengan rasio utang rendah, profitabilitas sehat, dan valuasi wajar), ***Cluster* 2** (5 emiten dengan valuasi PER sangat tinggi namun ROE rendah), serta ***Cluster* 3** (6 emiten perbankan dengan rasio utang tinggi sesuai karakteristik industri keuangan namun memiliki ROE solid dan valuasi murah).
+
+# Daftar Pustaka {-}
+
+<div class="daftar-pustaka">
+
+Brigham, E. F., & Houston, J. F. (2021). *Fundamentals of financial management* (16th ed.). Cengage Learning.
+
+Bursa Efek Indonesia. (2026). *IDX digital statistic: Financial data and ratio – October 2026* (Version 2026.10) [Data set]. Indonesia Stock Exchange. https://www.idx.co.id/id/data-pasar/laporan-statistik/digital-statistic/
+
+Hair, J. F., Black, W. C., Babin, B. J., & Anderson, R. E. (2019). *Multivariate data analysis* (8th ed.). Cengage Learning.
+
+Ikotun, A. M., Ezugwu, A. E., Abualigah, L., Abuhaija, B., & Heming, J. (2023). K-means clustering algorithms: A comprehensive review, variants analysis, and advances in the era of big data. *Information Sciences, 622*, 178–210. https://doi.org/10.1016/j.ins.2022.11.139
+
+Kasmir. (2019). *Analisis laporan keuangan* (Edisi revisi). Rajawali Pers.
+
+MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability, 1*(14), 281–297.
+
+Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics, 20*, 53–65. https://doi.org/10.1016/0377-0427(87)90125-7
+
+</div>
